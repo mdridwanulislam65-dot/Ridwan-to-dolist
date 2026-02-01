@@ -1,0 +1,5 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="100" fill="#e0e5ec"/>
+  <circle cx="256" cy="256" r="180" fill="#e0e5ec" style="filter: drop-shadow(9px 9px 16px rgba(163, 177, 198, 0.6)) drop-shadow(-9px -9px 16px rgba(255, 255, 255, 1))"/>
+  <path d="M210 160V352M210 256H280C310 256 330 236 330 208C330 180 310 160 280 160H210ZM270 256L330 352" stroke="#6d5dfc" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "Ridwan's To Do List",
+  "short_name": "RidwanToDo",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#e0e5ec",
+  "theme_color": "#6d5dfc",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#e0e5ec">
+    <meta name="description" content="Ridwan's Personal Productivity Dashboard">
+    
+    <!-- iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RidwanToDo">
+    <link rel="apple-touch-icon" href="icon.svg">
+
+    <title>Ridwan's Dashboard</title>
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Firebase SDKs (Compat version for easier CDN usage) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Polyfill for process.env to prevent ReferenceError in browser -->
+    <script>
+      window.process = window.process || { env: {} };
+    </script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              neu: {
+                base: 'var(--neu-base)',
+                text: 'var(--neu-text)',
+                accent: '#6d5dfc',
+              }
+            },
+            fontFamily: {
+              sans: ['Poppins', 'sans-serif'],
+            },
+            boxShadow: {
+              'neu-flat': 'var(--neu-shadow-flat)',
+              'neu-pressed': 'var(--neu-shadow-pressed)',
+              'neu-inset': 'var(--neu-shadow-inset)',
+            },
+            animation: {
+              'slide-in': 'slideIn 0.4s ease-out forwards',
+              'fade-out': 'fadeOut 0.4s ease-in forwards',
+              'bounce-gentle': 'bounceGentle 2s infinite',
+              'pulse-red': 'pulseRed 2s infinite',
+            },
+            keyframes: {
+              slideIn: {
+                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              fadeOut: {
+                '0%': { opacity: '1', transform: 'translateX(0)' },
+                '100%': { opacity: '0', transform: 'translateX(-50px)' },
+              },
+              bounceGentle: {
+                '0%, 100%': { transform: 'translateY(-5%)' },
+                '50%': { transform: 'translateY(0)' },
+              },
+              pulseRed: {
+                '0%': { boxShadow: '0 0 0 0 rgba(248, 113, 113, 0.7)' },
+                '70%': { boxShadow: '0 0 0 6px rgba(248, 113, 113, 0)' },
+                '100%': { boxShadow: '0 0 0 0 rgba(248, 113, 113, 0)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      :root {
+        /* Light Mode Defaults */
+        --neu-base: #e0e5ec;
+        --neu-text: #4d4d4d;
+        --neu-shadow-light: #ffffff;
+        --neu-shadow-dark: #a3b1c6;
+        
+        --neu-shadow-flat: 9px 9px 16px var(--neu-shadow-dark), -9px -9px 16px var(--neu-shadow-light);
+        --neu-shadow-pressed: inset 6px 6px 10px 0 var(--neu-shadow-dark), inset -6px -6px 10px 0 var(--neu-shadow-light);
+        --neu-shadow-inset: inset 2px 2px 5px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
+      }
+
+      [data-theme="dark"] {
+        /* Dark Mode Defaults */
+        --neu-base: #1b1d21;
+        --neu-text: #e0e5ec;
+        --neu-shadow-light: rgba(255, 255, 255, 0.05); /* Very subtle light source */
+        --neu-shadow-dark: #0e0f11; /* Deep shadow */
+
+        --neu-shadow-flat: 9px 9px 16px var(--neu-shadow-dark), -9px -9px 16px var(--neu-shadow-light);
+        --neu-shadow-pressed: inset 6px 6px 10px 0 var(--neu-shadow-dark), inset -6px -6px 10px 0 var(--neu-shadow-light);
+        --neu-shadow-inset: inset 2px 2px 5px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
+      }
+
+      body {
+        /* Fallback background if video fails */
+        background-color: var(--neu-base); 
+        font-family: 'Poppins', sans-serif;
+        color: var(--neu-text);
+        transition: color 0.4s ease;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+      }
+
+      #bg-video {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        min-width: 100%;
+        min-height: 100%;
+        z-index: -50;
+        object-fit: cover;
+      }
+
+      /* Transitions for elements using variables */
+      * {
+        transition: background-color 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: var(--neu-base); }
+      ::-webkit-scrollbar-thumb { background: var(--neu-shadow-dark); border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #6d5dfc; }
+      
+      /* FullCalendar Customization */
+      .fc { color: var(--neu-text) !important; font-family: 'Poppins', sans-serif; }
+      .fc-toolbar-title { font-size: 1rem !important; font-weight: 700 !important; }
+      @media (min-width: 768px) { .fc-toolbar-title { font-size: 1.25rem !important; } }
+      .fc-button {
+        background-color: var(--neu-base) !important; border: none !important; color: var(--neu-text) !important;
+        box-shadow: var(--neu-shadow-flat) !important;
+        border-radius: 0.5rem !important; text-transform: capitalize; font-weight: 600;
+        font-size: 0.75rem !important; padding: 0.4rem 0.8rem !important; 
+      }
+      .fc-button:hover { box-shadow: var(--neu-shadow-pressed) !important; }
+      .fc-button-active { box-shadow: var(--neu-shadow-pressed) !important; color: #6d5dfc !important; }
+      .fc-daygrid-day { border: 1px solid rgba(163, 177, 198, 0.1) !important; }
+      .fc-view-harness { background-color: var(--neu-base); }
+      .fc-theme-standard td, .fc-theme-standard th { border-color: rgba(128,128,128, 0.2) !important; }
+      .fc-list-event:hover td { background-color: rgba(255,255,255,0.05) !important; }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0"
+  }
+}
+</script>
+</head>
+  <body>
+    <!-- Background Video -->
+    <video id="bg-video" autoplay loop muted playsinline>
+      <source src="background.mp4" type="video/mp4">
+      <!-- Fallback message if video fails -->
+      Your browser does not support the video tag.
+    </video>
+    
+    <div id="root"></div>
+    <script>
+      // Only register SW if not on localhost to prevent annoying caching during dev
+      if ('serviceWorker' in navigator && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('SW registered: ', reg))
+            .catch(err => console.log('SW registration failed: ', err));
+        });
+      }
+    </script>
+  </body>
+</html>
